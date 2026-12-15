@@ -1,0 +1,65 @@
+/* YoLearn home: tokens taken from the reference screen (1440 frame, 1rem = 16px at 1440). */
+:root {
+  /* ground and surfaces */
+  --c-ground: #faf6ec;
+  --c-surface: #fffefb;
+  --c-surface-hover: #f6f1e4;
+  --c-line: #ede7d8;
+  --c-line-strong: #e0d8c5;
+
+  /* ink */
+  --c-ink: #0f0f12;
+  --c-ink-2: #2b2b31;
+  --c-ink-muted: #727275;
+  --c-ink-faint: #737379;
+
+  /* brand teal */
+  --c-teal: #05b9b9;
+  --c-teal-ink: #078f8f;
+  --c-teal-tint: #dcf7f7;
+  --c-teal-tint-2: #c9f1f1;
+
+  /* quiz pending */
+  --c-violet: #6b5bd6;
+  --c-violet-tint: #e4defb;
+
+  /* doodle graphite */
+  --c-graphite: #b1b5bd;
+  --c-graphite-soft: #d3d5da;
+
+  /* backdrop doodles: quiet slate blue */
+  --c-doodle: #c4ccd8;
+  --c-doodle-ink: #8b96aa;
+  --c-doodle-soft: #e3e7ee;
+  --c-grid: rgba(140, 120, 80, 0.075);
+
+  /* type */
+  --f-ui: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --f-display: 'Newsreader', Georgia, serif;
+  --f-hand: 'Kalam', 'Poppins', cursive;
+
+  /* radii (from the reference) */
+  --r-panel: 1.5rem;   /* sidebar 24 */
+  --r-card: 1.375rem;  /* tool cards 22 */
+  --r-composer: 2rem;  /* composer 32 */
+  --r-item: 0.75rem;   /* nav pill 12 */
+  --r-pill: 999px;
+
+  /* layout */
+  --sidebar-x: 0.9375rem;   /* 15 */
+  --sidebar-y: 1.25rem;     /* 20 */
+  --sidebar-w: 14.0625rem;  /* 225 */
+  --column-w: 42.625rem;    /* 682 */
+
+  /* shadow: soft, offset, tinted */
+  --sh-rest: 0 1px 2px rgba(20, 22, 30, 0.03);
+  --sh-lift: 0 10px 24px -12px rgba(20, 22, 30, 0.18), 0 2px 6px -2px rgba(20, 22, 30, 0.06);
+  --sh-pop: 0 18px 40px -16px rgba(20, 22, 30, 0.22), 0 4px 10px -4px rgba(20, 22, 30, 0.08);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-slow: 420ms;
+}

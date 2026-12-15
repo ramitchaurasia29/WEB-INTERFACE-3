@@ -1,0 +1,2914 @@
+/* ============ base ============ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 1rem = 16px on the 1440 reference frame; scales with the viewport, respects user zoom */
+  font-size: clamp(87.5%, 1.1111vw, 125%);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--c-ground);
+  color: var(--c-ink);
+  font-family: var(--f-ui);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+::selection {
+  background: var(--c-teal-tint-2);
+  color: var(--c-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-teal);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--r-pill);
+  color: var(--c-ink-muted);
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) ease;
+}
+
+.icon-btn svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.icon-btn:hover {
+  background: var(--c-surface-hover);
+  color: var(--c-ink-2);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* ============ app shell ============ */
+.app {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  padding: 7.6rem 2.75rem 4rem calc(var(--sidebar-x) + var(--sidebar-w));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5rem;
+}
+
+.column {
+  width: min(var(--column-w), 100%);
+  height: max-content;
+}
+
+/* ============ sidebar ============ */
+.sidebar {
+  position: fixed;
+  z-index: 20;
+  top: var(--sidebar-y);
+  left: var(--sidebar-x);
+  width: var(--sidebar-w);
+  height: min(43.375rem, calc(100dvh - 2 * var(--sidebar-y)));
+  padding: 1rem 0.9375rem;
+  background: color-mix(in srgb, var(--c-surface) 80%, transparent);
+  border-radius: var(--r-panel);
+  box-shadow: var(--sh-rest);
+  overflow-y: auto;
+}
+
+.sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.5rem;
+  margin-bottom: 1.625rem;
+}
+
+.sidebar__logo {
+  display: block;
+  margin-left: 0.25rem;
+  border-radius: 0.375rem;
+}
+
+.sidebar__logo img {
+  width: 7.5rem;
+  height: auto;
+}
+
+.sidebar__close {
+  display: none;
+}
+
+.nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.nav--sub {
+  gap: 0;
+  padding-top: 0.5rem;
+}
+
+.nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.5rem 0 0.625rem;
+  border-radius: var(--r-item);
+  color: var(--c-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1;
+  text-decoration: none;
+  text-align: left;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.nav__icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.nav__item--sub {
+  padding-left: 2.25rem;
+}
+
+.nav__item--sub .nav__icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.nav__item:hover {
+  background: var(--c-surface-hover);
+  color: var(--c-ink-2);
+}
+
+.nav__item:hover .nav__icon {
+  transform: translateY(-1px);
+}
+
+.nav__item.is-active {
+  background: var(--c-teal-tint);
+  color: var(--c-teal-ink);
+}
+
+.nav__item.is-active .nav__icon {
+  color: var(--c-teal);
+}
+
+.nav__chev {
+  margin-left: auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--c-ink-muted);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.nav__group[aria-expanded='false'] .nav__chev {
+  transform: rotate(-90deg);
+}
+
+.nav__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--t-base) var(--ease-out), visibility 0s linear var(--t-base);
+}
+
+.nav__collapse.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--t-slow) var(--ease-out), visibility 0s;
+}
+
+.nav__collapse > ul {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ============ headline ============ */
+.headline {
+  margin: 0 0 1.75rem;
+  font-family: var(--f-display);
+  font-weight: 470;
+  font-size: 2.3rem;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--c-ink);
+  animation: rise 520ms var(--ease-out) both;
+}
+
+/* ============ tool cards ============ */
+.tools {
+  display: grid;
+  /* reference geometry: four 152px cards, ~17px gaps; the composer runs past the row */
+  grid-template-columns: repeat(4, minmax(0, 9.5rem));
+  gap: 1.0625rem;
+  margin-bottom: 1.25rem;
+}
+
+.tool {
+  display: block;
+  text-align: left;
+  border-radius: var(--r-card);
+  animation: rise 520ms var(--ease-out) both;
+  animation-delay: calc(70ms + var(--n) * 55ms);
+}
+
+.tool__surface {
+  position: relative;
+  display: block;
+  height: 5.5625rem;
+  overflow: hidden;
+  background: var(--c-surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-rest);
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+
+.tool__title {
+  position: absolute;
+  top: 1rem;
+  left: 1.125rem;
+  font-family: var(--f-ui);
+  font-weight: 500;
+  font-size: 0.875rem; /* 14px on the 1440 frame */
+  line-height: 1.4;
+  color: var(--c-ink);
+}
+
+.tool__icon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: none;
+  transform-origin: 85% 90%;
+  transition: transform 360ms var(--ease-out);
+  user-select: none;
+}
+
+.tool:hover .tool__surface {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-lift);
+}
+
+.tool:hover .tool__icon {
+  transform: scale(1.07) rotate(-4deg);
+}
+
+.tool:active .tool__surface {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--sh-rest);
+  transition-duration: var(--t-fast);
+}
+
+.tool:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ============ composer ============ */
+.composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 11.4375rem;
+  padding: 1.03rem 1.25rem 0.6875rem;
+  background: var(--c-surface);
+  border-radius: var(--r-composer);
+  box-shadow: var(--sh-rest);
+  transition: box-shadow var(--t-base) var(--ease-out);
+  animation: rise 560ms var(--ease-out) both;
+  animation-delay: 300ms;
+}
+
+.composer:focus-within {
+  box-shadow: 0 0 0 1px var(--c-teal-tint-2), var(--sh-lift);
+}
+
+.composer__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+}
+
+.subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5625rem;
+  height: 2.25rem;
+  margin: -0.25rem -0.5rem;
+  padding: 0 0.5rem 0 0.25rem;
+  border-radius: var(--r-pill);
+  transition: background-color var(--t-fast) ease;
+}
+
+.subject:hover,
+.subject[aria-expanded='true'] {
+  background: var(--c-surface-hover);
+}
+
+.subject__avatar {
+  width: 1.9375rem;
+  height: 1.9375rem;
+  margin: -0.09rem 0;
+  border-radius: 50%;
+}
+
+.subject__name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+}
+
+.subject__chev {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  margin-left: 0.1rem;
+  color: var(--c-ink-muted);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.subject[aria-expanded='true'] .subject__chev {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.625rem);
+  left: -0.5rem;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 1rem;
+  box-shadow: var(--sh-pop);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: 1.5rem 0;
+  transition: opacity var(--t-fast) ease, transform var(--t-fast) ease, visibility 0s linear var(--t-fast);
+}
+
+.menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out), visibility 0s;
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.menu:focus-visible {
+  box-shadow: var(--sh-pop), 0 0 0 2px var(--c-teal-tint-2);
+}
+
+.menu__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.375rem;
+  padding: 0 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--c-ink-2);
+  cursor: pointer;
+}
+
+.menu__opt.is-active {
+  background: var(--c-surface-hover);
+}
+
+.menu__opt[aria-selected='true'] {
+  color: var(--c-teal-ink);
+  font-weight: 500;
+}
+
+.menu__check {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--c-teal);
+}
+
+.composer__input {
+  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.9375rem;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--c-ink);
+  caret-color: var(--c-teal);
+}
+
+.composer__input::placeholder {
+  color: var(--c-ink-faint);
+  opacity: 1;
+  transition: color var(--t-base) ease;
+}
+
+.is-listening .composer__input::placeholder {
+  color: var(--c-teal-ink);
+}
+
+.composer__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem -0.375rem 0;
+}
+
+.composer__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.25rem;
+}
+
+.mic {
+  position: relative;
+}
+
+.mic.is-on {
+  color: var(--c-teal-ink);
+  background: var(--c-teal-tint);
+}
+
+.mic.is-on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--c-teal);
+  animation: pulse 1.4s var(--ease-out) infinite;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 2.25rem;
+  border-radius: var(--r-pill);
+  background: var(--c-teal);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  overflow: hidden;
+  transition: width var(--t-base) var(--ease-out), opacity var(--t-fast) ease, transform var(--t-base) var(--ease-out),
+    background-color var(--t-fast) ease;
+}
+
+.send svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2;
+}
+
+.send.is-ready {
+  width: 2.25rem;
+  opacity: 1;
+  transform: none;
+}
+
+.send:hover {
+  background: var(--c-teal-ink);
+}
+
+.send:active {
+  transform: scale(0.92);
+}
+
+.send:disabled {
+  cursor: default;
+}
+
+/* attachments */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 15rem;
+  height: 2rem;
+  padding: 0 0.25rem 0 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--c-surface-hover);
+  border: 1px solid var(--c-line);
+  font-size: 0.8125rem;
+  color: var(--c-ink-2);
+  animation: chip-in var(--t-base) var(--ease-out) both;
+}
+
+.chip__icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--c-ink-muted);
+}
+
+.chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip__x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  color: var(--c-ink-muted);
+}
+
+.chip__x:hover {
+  background: var(--c-line);
+  color: var(--c-ink);
+}
+
+.chip__x svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* ============ toast ============ */
+.toast-region {
+  position: fixed;
+  z-index: 40;
+  left: calc(var(--sidebar-x) + var(--sidebar-w));
+  right: 2.75rem;
+  bottom: 1.75rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast-zone {
+  position: absolute;
+  bottom: 0;
+  width: min(34rem, 100%);
+  height: 3.75rem;
+}
+
+.toast {
+  max-width: min(34rem, 100%);
+  padding: 0.625rem 1.125rem;
+  border-radius: 1.125rem;
+  background: #1c1d22;
+  color: #f4f5f7;
+  font-size: 0.8125rem;
+  box-shadow: var(--sh-pop);
+  animation: toast-in 320ms var(--ease-out) both;
+}
+
+/* ============ study backdrop ============ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop__grid {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 57% 36%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse 46% 52% at 57% 36%, transparent 35%, #000 100%);
+}
+
+.wave-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* freehand pencil strokes drawn by dragging on empty space */
+.backdrop__sketch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html.is-sketching,
+html.is-sketching * {
+  cursor: crosshair !important;
+  user-select: none !important;
+}
+
+.backdrop__glow {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.backdrop__glow--a {
+  width: 62vmax;
+  height: 62vmax;
+  left: 20%;
+  top: -24vmax;
+  background: radial-gradient(circle, rgba(255, 251, 240, 0.95), rgba(255, 251, 240, 0) 62%);
+  animation: drift-a 38s var(--ease-in-out) infinite alternate;
+}
+
+.backdrop__glow--b {
+  width: 56vmax;
+  height: 56vmax;
+  right: -18vmax;
+  bottom: -26vmax;
+  background: radial-gradient(circle, rgba(60, 80, 115, 0.05), rgba(60, 80, 115, 0) 64%);
+  animation: drift-b 46s var(--ease-in-out) infinite alternate;
+}
+
+.doodle {
+  position: absolute;
+  opacity: 0;
+  animation: doodle-life var(--life) linear var(--delay) both;
+}
+
+.doodle__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(var(--rot));
+  stroke: var(--c-doodle);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+/* summoned by a click: grows out of the click point, then lives like the others */
+.doodle--burst {
+  transform-origin: var(--ox) var(--oy);
+  animation-name: doodle-burst;
+}
+
+/* swept away because a click doodle landed on top of it */
+.doodle.doodle--leaving {
+  opacity: 1;
+  animation: doodle-leave 280ms ease-out forwards;
+}
+
+.tap-ripple {
+  position: absolute;
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  border-radius: 50%;
+  border: 2px solid rgba(60, 80, 115, 0.22);
+  background: radial-gradient(circle, rgba(60, 80, 115, 0.08), rgba(60, 80, 115, 0) 70%);
+  opacity: 0;
+  animation: tap-ripple 950ms var(--ease-out) forwards;
+}
+
+/* a second, later ring so the tap reads as a pulse */
+.tap-ripple::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(60, 80, 115, 0.2);
+  opacity: 0;
+  animation: tap-ripple 950ms var(--ease-out) 160ms forwards;
+}
+
+.ink {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: ink-draw 1.9s var(--ease-in-out) forwards;
+  animation-delay: calc(var(--delay) + 180ms + var(--i, 0) * 260ms);
+}
+
+.doodle__label {
+  fill: var(--c-doodle-ink);
+  stroke: none;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  opacity: 0;
+  animation: label-in 600ms var(--ease-out) forwards;
+  animation-delay: calc(var(--delay) + 400ms + var(--i, 0) * 260ms);
+}
+
+.doodle--text .doodle__art {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.formula {
+  font-family: var(--f-hand);
+  font-weight: 300;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--c-doodle-ink);
+  clip-path: inset(-30% 100% -30% 0);
+  animation: write 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  animation-delay: calc(var(--delay) + 120ms);
+}
+
+.formula sub {
+  font-size: 0.62em;
+  vertical-align: -0.28em;
+  line-height: 0;
+}
+
+.formula__rule {
+  width: 100%;
+  height: 0.5rem;
+  margin-top: 0.15rem;
+  overflow: visible;
+  stroke: var(--c-doodle-soft);
+  stroke-width: 1.4;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.formula__rule .ink {
+  --i: 6;
+}
+
+/* words typed while the mouse button is held on empty space */
+.note {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  transform: translateY(-50%);
+  font-family: var(--f-hand);
+  font-weight: 300;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--c-doodle-ink);
+}
+
+.note__caret {
+  width: 1px;
+  height: 1.1em;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+.note--done {
+  animation: note-life 6s linear forwards;
+}
+
+.backdrop.is-paused *,
+.backdrop.is-paused {
+  animation-play-state: paused !important;
+}
+
+/* ============ AI Tutor section ============ */
+.tutor-hub {
+  width: min(64rem, 100%);
+  animation: rise 560ms var(--ease-out) both;
+}
+
+.tutor-hub__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.tutor-hub__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* first-visit intro: the section title sits centred above the reel, then glides home */
+.tutor-hub > .tutor-hub__head {
+  position: relative; /* offset parent for measuring the title */
+}
+
+.tutor-hub > .tutor-hub__head > .tutor-hub__title {
+  transform-origin: center;
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tutor-hub > .tutor-hub__head.is-centred > .tutor-hub__title {
+  transform: translateX(var(--title-dx, 0px)) scale(1.2);
+}
+
+.tutor-hub > .tutor-hub__head > .tutor-hub__actions {
+  transition: opacity 420ms var(--ease-out) 200ms;
+}
+
+/* the layout switch and View all wait until the reel has settled */
+.tutor-hub > .tutor-hub__head.is-centred > .tutor-hub__actions {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0ms;
+}
+
+.tutor-hub__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 0.1875rem;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+
+.seg__btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  border-radius: var(--r-pill);
+  color: var(--c-ink-muted);
+  transition: background-color var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
+}
+
+.seg__btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.seg__btn:hover {
+  color: var(--c-ink-2);
+}
+
+.seg__btn[aria-pressed='true'] {
+  background: var(--c-teal-tint);
+  color: var(--c-teal-ink);
+}
+
+.tutor-hub__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-weight: 500;
+  color: var(--c-teal-ink);
+  text-decoration: none;
+  border-radius: 0.375rem;
+}
+
+.tutor-hub__all svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--t-fast) ease;
+}
+
+.tutor-hub__all:hover svg {
+  transform: translateX(2px);
+}
+
+.tutor-hub__body {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* the scroller takes the chapter grid's height instead of setting it */
+.tutor-hub__body--scroller {
+  align-items: stretch;
+}
+
+.tutor-pane {
+  position: relative;
+  min-width: 0;
+  animation: pane-in 300ms var(--ease-out) both;
+}
+
+/* first-visit intro: a carousel over the section body, then the cards settle into the wheel */
+.tutor-hub__body.is-intro {
+  /* no min-height: the hidden chapter grid keeps setting the body's height, so the section
+     is the same height before, during and after the intro and nothing below jumps; the
+     intro is sized to fit it (any few pixels over sit in the 5rem gap below) */
+  position: relative;
+}
+
+.tutor-hub__body.is-intro > :not(.tutor-intro) {
+  visibility: hidden;
+}
+
+/* as the tutor cards fly into the wheel, the chapters flow in beside them */
+.tutor-hub__body.is-intro.is-settling > .chapters-stage {
+  visibility: visible;
+}
+
+.tutor-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  min-width: 0;
+  padding-top: 0.25rem;
+  transition: opacity 260ms ease;
+}
+
+/* before the cards are on screen nothing shows; then heading, cards and footer dissolve in */
+.tutor-intro > * {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.tutor-intro.is-live > * {
+  pointer-events: auto;
+  animation: intro-in 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tutor-intro.is-live > .tutor-intro__track {
+  animation-delay: 60ms;
+}
+
+.tutor-intro.is-live > .tutor-intro__foot {
+  animation-delay: 140ms;
+}
+
+@keyframes intro-in {
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* text cross-dissolve: old and new layers share one cell */
+.dissolve {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.dissolve__layer {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.dissolve__layer.is-in {
+  /* starts only once the old text has gone, so the two never overlap */
+  animation: dissolve-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+.dissolve__layer.is-out {
+  animation: dissolve-out 180ms ease-in forwards;
+}
+
+@keyframes dissolve-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(3px);
+  }
+}
+
+@keyframes dissolve-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-3px);
+  }
+}
+
+.tutor-intro.is-settling {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tutor-intro__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+
+.tutor-intro__title {
+  /* subtitle under the centred section title, in the section-subtitle voice (cf. .lib-head__sub) */
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--c-ink-muted);
+}
+
+.tutor-intro__subject {
+  color: var(--c-ink-2);
+  font-weight: 500;
+}
+
+.tutor-intro__track {
+  position: relative;
+  width: 100%;
+  /* taller than the cards so their drop shadow is never clipped by the mask/overflow box;
+     the negative margins keep the visible layout where it was */
+  height: 16rem;
+  margin-block: -2rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.tutor-intro__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 15rem;
+  padding: 1.5rem 1.25rem 1.375rem;
+  text-align: center;
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), 0 18px 36px -18px rgba(20, 22, 30, 0.26),
+    0 2px 6px -2px rgba(20, 22, 30, 0.06);
+  opacity: var(--o, 1);
+  filter: blur(var(--b, 0px));
+  transform: translate(calc(-50% + var(--x, 0) * 100%), -50%) scale(var(--s, 1));
+  /* posed every frame from one reel position (TutorIntro), so no transitions here */
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
+}
+
+/* cards behind read lighter through their text, not a repaint of the card */
+.tutor-intro__card > * {
+  opacity: var(--t, 1);
+}
+
+.tutor-intro__card .t-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tutor-intro__name {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+
+.tutor-intro__role {
+  font-size: 0.875rem;
+  color: var(--c-ink-muted);
+}
+
+.tutor-intro__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+
+.tutor-intro__skip {
+  padding: 0.4375rem 1.25rem;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-ink-2);
+  transition: background-color var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
+}
+
+.tutor-intro__skip:hover {
+  background: var(--c-teal-tint);
+  color: var(--c-teal-ink);
+}
+
+/* a deck card in flight from the intro carousel to its slot in the wheel */
+.tutor-card.tutor-flight {
+  position: fixed;
+  right: auto;
+  margin: 0;
+  z-index: 60;
+  pointer-events: none;
+  transition: none;
+  transform-origin: center;
+}
+
+/* avatars */
+.t-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--c-teal-tint);
+}
+
+.t-avatar--sm {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.t-avatar--md {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.t-avatar--lg {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.t-avatar--initials {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+
+.t-avatar--sm.t-avatar--initials {
+  font-size: 0.625rem;
+}
+
+.t-avatar--md.t-avatar--initials {
+  font-size: 0.875rem;
+}
+
+.t-avatar--lg.t-avatar--initials {
+  font-size: 1.125rem;
+}
+
+/* scroller layout: a wheel, the selected tutor crisp in the centre, neighbours light and blurred */
+.tutor-deck {
+  position: absolute;
+  inset: 0;
+  min-height: 9.5rem;
+  overflow: hidden;
+  touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+}
+
+.tutor-card {
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  text-align: left;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--c-surface) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  opacity: var(--o, 1);
+  filter: blur(var(--b, 0px));
+  transform: translateY(calc(-50% + var(--y, 0rem))) scale(var(--s, 1));
+  transition: transform 520ms var(--ease-out), opacity 520ms var(--ease-out), filter 520ms var(--ease-out),
+    background-color var(--t-slow) var(--ease-out), box-shadow var(--t-slow) var(--ease-out);
+}
+
+/* a blurred neighbour sharpens a little under the pointer, so it reads as clickable */
+.tutor-card:not(.is-active):hover {
+  opacity: max(var(--o, 1), 0.8);
+  filter: blur(calc(var(--b, 0px) * 0.4));
+}
+
+.tutor-card.is-active {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), 0 12px 28px -16px rgba(20, 22, 30, 0.22),
+    0 2px 6px -2px rgba(20, 22, 30, 0.06);
+}
+
+.tutor-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tutor-card__name {
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: var(--c-ink);
+}
+
+.tutor-card__role {
+  font-size: 0.8125rem;
+  color: var(--c-ink-muted);
+}
+
+/* chips layout (the reference screen) */
+.tutor-feature {
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), 0 12px 28px -16px rgba(20, 22, 30, 0.22),
+    0 2px 6px -2px rgba(20, 22, 30, 0.06);
+  padding: 1.125rem 1.25rem;
+}
+
+.tutor-feature__inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: fade-soft 420ms var(--ease-out) both;
+}
+
+.tutor-feature__name {
+  font-size: 1.25rem;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.tutor-feature__role {
+  color: var(--c-ink-2);
+}
+
+.tutor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.tutor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  font-size: 0.875rem;
+  color: var(--c-ink-2);
+  transition: background-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
+}
+
+.tutor-chip:hover {
+  background: var(--c-surface-hover);
+}
+
+.tutor-chip.is-active {
+  background: var(--c-teal-tint);
+  box-shadow: inset 0 0 0 1.5px var(--c-teal-ink);
+  color: var(--c-teal-ink);
+}
+
+/* chapter cards + the dissolve between tutors */
+.chapters-stage {
+  display: grid;
+  min-width: 0;
+}
+
+.chapters {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.chapters--leaving {
+  pointer-events: none;
+  animation: chapters-out 380ms var(--ease-in-out) forwards;
+}
+
+.chapters:not(.chapters--leaving) .chapter {
+  animation: chapters-in 560ms var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+
+/* after the intro: the chapters drift in from the right, the way the reel travelled, in
+   reading order, starting while the tutor cards are still flying */
+.chapters.chapters--reveal:not(.chapters--leaving) .chapter {
+  animation: chapters-flow 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(140ms + var(--i, 0) * 70ms);
+}
+
+@keyframes chapters-flow {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(1.5rem);
+  }
+}
+
+.chapter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  text-align: left;
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-line), var(--sh-rest);
+  transition: box-shadow var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+}
+
+.chapter:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--c-line), var(--sh-lift);
+}
+
+.chapter__meta {
+  display: flex;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--c-ink-muted);
+}
+
+.chapter__quiz {
+  color: var(--c-violet);
+  font-weight: 500;
+}
+
+.chapter__title {
+  padding-right: 3.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--c-ink);
+}
+
+.chapter__lead {
+  padding-right: 3.25rem;
+  font-size: 0.8125rem;
+  color: var(--c-ink-2);
+}
+
+.chapter__bar {
+  display: block;
+  height: 0.3125rem;
+  margin-top: 0.875rem;
+  border-radius: var(--r-pill);
+  background: var(--c-line);
+  overflow: hidden;
+}
+
+.chapter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-teal-ink);
+  transition: width var(--t-slow) var(--ease-out);
+}
+
+.chapter__play {
+  position: absolute;
+  top: 2.1rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--c-surface-hover);
+  color: var(--c-ink-2);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.chapter__play svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.chapter:hover .chapter__play {
+  transform: scale(1.06);
+}
+
+.chapter__play--quiz {
+  background: var(--c-violet-tint);
+  color: var(--c-violet);
+}
+
+.chapter__play--progress {
+  background: var(--c-teal-tint);
+  color: var(--c-teal-ink);
+}
+
+/* ============ Continue section ============ */
+.continue {
+  width: min(64rem, 100%);
+  margin-top: -1.75rem; /* sits closer to AI Tutor than the gap after the composer */
+  animation: rise 560ms var(--ease-out) 80ms both;
+}
+
+.continue__head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+}
+
+.badge-sample {
+  padding: 0.0625rem 0.625rem;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--c-violet);
+  font-size: 0.75rem;
+  color: var(--c-violet);
+  background: color-mix(in srgb, var(--c-violet-tint) 35%, transparent);
+}
+
+.continue__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.resume {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.875rem 2.75rem 1rem 1.125rem;
+  text-align: left;
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-rest);
+  transition: box-shadow var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+}
+
+.resume:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-lift);
+}
+
+.resume__subject {
+  font-size: 0.75rem;
+  color: var(--c-ink-muted);
+}
+
+.resume__title {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
+}
+
+.resume__meta {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--c-ink-2);
+}
+
+.resume__bar {
+  display: block;
+  width: min(12rem, 100%);
+  height: 0.25rem;
+  margin-top: 0.625rem;
+  border-radius: var(--r-pill);
+  background: var(--c-line);
+  overflow: hidden;
+}
+
+.resume__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-teal-ink);
+}
+
+.resume__chev {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--c-ink-2);
+  transform: translateY(-50%);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.resume:hover .resume__chev {
+  transform: translate(3px, -50%);
+}
+
+/* ============ Subject library (tabs, YoShorts, notes, NCERT) ============ */
+.library {
+  width: min(64rem, 100%);
+  margin-top: -1.75rem;
+  animation: rise 560ms var(--ease-out) 120ms both;
+}
+
+.lib-tabs {
+  position: relative;
+  display: flex;
+  gap: 2.25rem;
+  border-bottom: 1px solid var(--c-line-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lib-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.lib-tab {
+  flex: none;
+  padding: 0.625rem 0.125rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--c-ink-muted);
+  transition: color var(--t-base) var(--ease-out);
+}
+
+.lib-tab:hover {
+  color: var(--c-ink-2);
+}
+
+.lib-tab.is-active {
+  color: var(--c-ink);
+}
+
+.lib-tabs__bar {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-teal-ink);
+  transition: left 680ms cubic-bezier(0.45, 0, 0.25, 1), width 680ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.lib-stage {
+  display: grid;
+  margin-top: 2rem;
+}
+
+.lib-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  min-width: 0;
+}
+
+.lib-panel--leaving {
+  pointer-events: none;
+  animation: chapters-out 560ms cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+/* switching subjects is a calm hand-off: the old subject drifts away, then the new one settles in block by block */
+.lib-panel:not(.lib-panel--leaving) .lib-block {
+  animation: chapters-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.lib-panel:not(.lib-panel--leaving) .lib-block:nth-child(2) {
+  animation-delay: 340ms;
+}
+
+.lib-panel:not(.lib-panel--leaving) .lib-block:nth-child(3) {
+  animation-delay: 480ms;
+}
+
+/* inside each row the cards follow a beat apart, so a switch reads left to right instead of all at once */
+.lib-panel:not(.lib-panel--leaving) .lib-block:not([data-intro]) .lib-row > *,
+.lib-panel:not(.lib-panel--leaving) .lib-block[data-intro='done']:not([data-played]) .lib-row > * {
+  animation: card-ease-in 760ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--i, 0) * 55ms) both;
+}
+
+@keyframes card-ease-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.lib-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lib-head .tutor-hub__title {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.lib-head__sub {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--c-ink-muted);
+}
+
+/* horizontal rows that scroll sideways */
+.lib-row {
+  display: flex;
+  gap: 1rem;
+  /* the right side bleeds to the dashboard edge (--lib-bleed is measured in JS) so cards aren't cut at the library's max width */
+  margin: -0.5rem calc(-0.25rem - var(--lib-bleed, 0px)) -0.5rem -0.25rem;
+  padding: 0.5rem calc(0.25rem + var(--lib-bleed, 0px)) 0.75rem 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.lib-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* YoShorts card */
+.short {
+  position: relative;
+  flex: none;
+  width: 10.5rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  text-align: left;
+  scroll-snap-align: start;
+  border-radius: var(--r-card);
+  background: #8e9894;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--sh-rest);
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+
+.short__thumb {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+}
+
+/* the lower part of the card darkens for the title */
+.short::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 38%, rgba(20, 24, 26, 0.45) 62%, rgba(14, 16, 18, 0.88) 100%);
+  pointer-events: none;
+}
+
+.short__info {
+  position: absolute;
+  z-index: 1;
+  left: 0.875rem;
+  right: 0.875rem;
+  bottom: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #fff;
+}
+
+.short__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.short__count svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.short__title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.short__play {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--c-teal-ink);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+}
+
+.short__play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.short:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--sh-lift);
+}
+
+.short:hover .short__play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* YoShorts intro: one larger short plays in the centre, then glides into slot 1 as the row arrives */
+.shorts-wrap {
+  position: relative;
+}
+
+.short__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+
+/* the stand-in card, centred over the row; it grows downward into the gap so it never covers the heading */
+.short--stage {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  margin-left: -5.25rem;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform: translateX(0) scale(1.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--sh-lift);
+  /* the glide into the row: one long ease in-out reads as a single continuous move, not a snap */
+  transition:
+    transform 1100ms cubic-bezier(0.65, 0, 0.35, 1),
+    box-shadow 1100ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-intro='enter'] .short--stage {
+  animation: stage-rise 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-intro='play'] .short--stage .short__play {
+  animation: stage-play 1200ms var(--ease-out) both;
+}
+
+:is([data-intro='enter'], [data-intro='play'], [data-intro='tabs']) .short--stage .short__video {
+  opacity: 1;
+}
+
+/* while the clip is on stage it is just the clip: no title gradient, no count or title;
+   they ease back in as the card lands in the row so it matches its neighbours */
+.short--stage::after,
+.short--stage .short__info {
+  transition: opacity 520ms var(--ease-out);
+}
+
+:is([data-intro='title'], [data-intro='enter'], [data-intro='play'], [data-intro='tabs']) .short--stage::after,
+:is([data-intro='title'], [data-intro='enter'], [data-intro='play'], [data-intro='tabs']) .short--stage .short__info {
+  opacity: 0;
+}
+
+[data-intro='settle'] .short--stage {
+  transform: translateX(var(--dx, 0px)) scale(1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--sh-rest);
+}
+
+/* the subject switch: the card's faces sit side by side in one strip and swipe across, nothing stacks on the clip */
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transform: translateX(calc(var(--o, 0) * 100%));
+  transition: transform 860ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.stage-face {
+  background: #8e9894;
+}
+
+.stage-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 38%, rgba(20, 24, 26, 0.45) 62%, rgba(14, 16, 18, 0.88) 100%);
+}
+
+.stage-face__info {
+  position: absolute;
+  z-index: 1;
+  left: 0.875rem;
+  right: 0.875rem;
+  bottom: 0.875rem;
+  color: #fff;
+}
+
+.stage-face__title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* as the card lands, its face hands its title over to the real card styling underneath, with no doubled text */
+.stage-face::after,
+.stage-face__info {
+  transition: opacity 520ms var(--ease-out);
+}
+
+[data-intro='settle'] .stage-face::after,
+[data-intro='settle'] .stage-face__info {
+  opacity: 0;
+}
+
+/* the subject list, beside the card (never on it): the active subject inks up and a teal bar follows it */
+.stage-subjects {
+  position: absolute;
+  z-index: 2;
+  top: 8.1rem;
+  left: calc(50% + 6.1rem + 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 0.875rem;
+  opacity: 0;
+  transform: translate(-8px, -50%);
+  pointer-events: none;
+  transition:
+    opacity 480ms var(--ease-out),
+    transform 480ms var(--ease-out);
+}
+
+.stage-subjects[data-on] {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* no room beside the card on narrow screens: the card's own swipe carries the switch */
+@media (max-width: 48rem) {
+  .stage-subjects {
+    display: none;
+  }
+}
+
+.stage-subjects__item {
+  height: 1.5rem;
+  line-height: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-ink-muted);
+  white-space: nowrap;
+  transition: color 700ms var(--ease-out);
+}
+
+.stage-subjects__item.is-on {
+  color: var(--c-ink);
+}
+
+.stage-subjects__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1.5rem;
+  border-radius: 2px;
+  background: var(--c-teal-ink);
+  transform: translateY(calc(var(--k, 0) * 2rem));
+  transition: transform 860ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* the real row waits underneath, then fills in from the right a beat apart */
+[data-intro='idle'] .lib-head,
+[data-intro='idle'] .short--stage,
+[data-intro='title'] .short--stage,
+:is([data-intro='idle'], [data-intro='title'], [data-intro='enter'], [data-intro='play'], [data-intro='tabs']) .lib-row .short,
+[data-intro='settle'] .lib-row .short:first-child {
+  opacity: 0;
+}
+
+.lib-head__ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+[data-intro='title'] .lib-head__ch {
+  animation: letter-in 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--k) * 60ms) both;
+}
+
+[data-intro='title'] :is(.lib-head__sub, .tutor-hub__all) {
+  animation: sub-in 600ms var(--ease-out) 560ms both;
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.35em);
+  }
+}
+
+@keyframes sub-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(6px);
+  }
+}
+
+[data-intro='settle'] .lib-row .short:not(:first-child) {
+  animation: short-slide-in 760ms cubic-bezier(0.22, 1, 0.36, 1) calc(620ms + (var(--i) - 1) * 60ms) both;
+}
+
+/* no hover lift while the intro is choreographing the cards */
+.lib-block:not([data-intro='done']) .lib-row .short:hover {
+  transform: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--sh-rest);
+}
+
+@keyframes stage-rise {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(28px) scale(1.04);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes stage-play {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  28%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes short-slide-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(14px) scale(0.985);
+  }
+}
+
+/* chapter-wise notes card */
+.notes {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 10.5rem;
+  text-align: left;
+  scroll-snap-align: start;
+}
+
+/* fixed-size box: the covers and the tilt are transforms inside it, so the card's footprint never changes */
+.notes__stack {
+  position: relative;
+  display: block;
+  height: 12.5rem;
+}
+
+.notes__page {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-rest);
+  transform-origin: 50% 100%;
+  transition: transform var(--t-slow) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+
+.notes__page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* gray notebook covers tucked behind the page at rest */
+.notes__cover {
+  position: absolute;
+  inset: 0.25rem 0.375rem 0.125rem;
+  border-radius: var(--r-card);
+  opacity: 0;
+  transform-origin: 30% 100%;
+  transition: transform var(--t-slow) var(--ease-out), opacity var(--t-base) ease;
+}
+
+/* covers sit in the page's warm off-white family, a shade or two deeper so they read against the background */
+.notes__cover--back {
+  z-index: 0;
+  background: linear-gradient(160deg, #ebe5d6, #e2dbca);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-rest);
+}
+
+.notes__cover--front {
+  z-index: 1;
+  background: linear-gradient(160deg, #f5f1e7, #ece6d8);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-rest);
+}
+
+/* the last card always holds its fanned (hover) pose, blurred out as a teaser at the end of the row */
+.notes--peek .notes__page {
+  transform: rotate(-2.5deg) translate(-2px, -3px);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-lift);
+}
+
+.notes--peek .notes__spiral,
+.notes--peek .notes__cover {
+  opacity: 1;
+}
+
+.notes--peek .notes__cover--front {
+  transform: rotate(3deg) translateX(6px);
+}
+
+.notes--peek .notes__cover--back {
+  transform: rotate(6deg) translateX(11px);
+}
+
+/* the "Explore more" page: blank, in the same warm tone as the fanned covers */
+.notes__page--more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: linear-gradient(160deg, #f8f5ed, #efe9dc);
+}
+
+/* the icon matches the label: soft gray, darkening with it on hover */
+.notes__more-icon {
+  display: grid;
+  place-items: center;
+  color: #4a4a4a;
+  transition: color var(--t-base) ease;
+}
+
+.notes__more-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.notes--peek:hover .notes__more-icon {
+  color: #1a1a1a;
+}
+
+.notes__more-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #4a4a4a;
+  transition: color var(--t-base) ease;
+}
+
+.notes--peek:hover .notes__more-label {
+  color: #1a1a1a;
+}
+
+.notes__more-label svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.notes--peek:hover .notes__more-label svg {
+  transform: translateX(3px);
+}
+
+/* a little more air between notes cards so the fanned covers don't crowd the next one */
+.lib-row--notes {
+  gap: 1.5rem;
+}
+
+/* spiral binding along the left edge, revealed on hover */
+.notes__spiral {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.3rem;
+  width: 0.5rem;
+  background: radial-gradient(circle at 50% 50%, #b9b09c 0 2px, transparent 2.5px) 0 0 / 100% 0.625rem repeat-y;
+  opacity: 0;
+  transition: opacity var(--t-base) ease;
+}
+
+.notes:hover .notes__page {
+  transform: rotate(-2.5deg) translate(-2px, -3px);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-lift);
+}
+
+.notes:hover .notes__spiral {
+  opacity: 1;
+}
+
+.notes:hover .notes__cover {
+  opacity: 1;
+}
+
+.notes:hover .notes__cover--front {
+  transform: rotate(3deg) translateX(6px);
+}
+
+.notes:hover .notes__cover--back {
+  transform: rotate(6deg) translateX(11px);
+  transition-delay: 40ms;
+}
+
+.notes__title {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--c-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notes__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--c-ink-muted);
+}
+
+.notes__count svg,
+.book__stats svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* NCERT textbook card */
+.book-wrap {
+  position: relative;
+  width: min(26rem, 100%);
+}
+
+/* while in use, the card and its pills ride above anything beside them */
+.book-wrap:is(:hover, :focus-within) {
+  z-index: 2;
+}
+
+.book {
+  position: relative;
+  z-index: 1; /* the quick-action pills tuck in behind the card */
+  display: flex;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 0.75rem;
+  text-align: left;
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-rest);
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+
+.book:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), var(--sh-lift);
+}
+
+.book__cover {
+  position: relative;
+  flex: none;
+  width: 6.25rem;
+  overflow: hidden;
+  border-radius: 0.625rem;
+}
+
+.book__cover img {
+  width: 100%;
+  height: auto;
+}
+
+/* covers the cover art's printed subject so it can show the current one */
+.book__subject {
+  position: absolute;
+  top: 8%;
+  left: 12%;
+  right: 4%;
+  padding: 0.125rem 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #9a5a1c;
+  background: linear-gradient(90deg, #ffe2c2, #ffd3a3);
+}
+
+.book__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.25rem 0 0.25rem;
+  min-width: 0;
+}
+
+.book__title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
+.book__stats {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--c-ink-2);
+}
+
+.book__stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.book__stats svg {
+  color: var(--c-ink-muted);
+}
+
+/*
+ * Quick actions: three pills stacked down the card's left edge, tucked behind it at rest.
+ * On hover or keyboard focus they slide out to the left, a beat apart; they are absolutely
+ * placed, so nothing around the card moves.
+ */
+.book__actions {
+  position: absolute;
+  top: 50%;
+  right: calc(100% - 1.25rem); /* each pill's right end stays under the card */
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.book__action {
+  display: flex;
+  align-items: center;
+  width: 3.5rem;
+  height: 2.375rem;
+  padding-left: 0.875rem;
+  border-radius: var(--r-pill);
+  background: var(--pill-bg);
+  box-shadow: inset 0 0 0 1px var(--pill-line), 0 6px 14px -8px rgba(20, 22, 30, 0.22);
+  color: var(--pill-ink);
+  opacity: 0;
+  transform: translateX(2.5rem);
+  /* leaving: quick, all together */
+  transition: transform 200ms cubic-bezier(0.4, 0, 1, 1), opacity 160ms ease-in, background-color var(--t-fast) ease;
+}
+
+.book__action svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.book__action--watch {
+  --pill-bg: #e6f6ec;
+  --pill-line: #c4ebd2;
+  --pill-ink: #1f8a4c;
+  --pill-hover: #d6f0df;
+}
+
+.book__action--read {
+  --pill-bg: #e7eefb;
+  --pill-line: #c9d8f5;
+  --pill-ink: #3767c8;
+  --pill-hover: #d9e4f8;
+}
+
+.book__action--practice {
+  --pill-bg: #fde9eb;
+  --pill-line: #f7cbd1;
+  --pill-ink: #d2405a;
+  --pill-hover: #fbdade;
+}
+
+/* arriving: out from behind the card, top to bottom, settling softly */
+.book-wrap:is(:hover, :focus-within) .book__actions {
+  pointer-events: auto;
+}
+
+.book-wrap:is(:hover, :focus-within) .book__action {
+  opacity: 1;
+  transform: none;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 50ms),
+    opacity 220ms ease-out calc(var(--i, 0) * 50ms), background-color var(--t-fast) ease;
+}
+
+/* the pill itself only deepens its tint under the pointer; it never moves away from it */
+.book-wrap .book__action:hover {
+  background: var(--pill-hover);
+}
+
+/* ============ mobile top bar + drawer ============ */
+.topbar {
+  display: none;
+}
+
+.scrim {
+  display: none;
+}
+
+/* ============ keyframes ============ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes label-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes write {
+  to {
+    clip-path: inset(-30% -5% -30% 0);
+  }
+}
+
+@keyframes doodle-life {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    filter: blur(1.5px);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  7% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0);
+    filter: blur(0);
+    animation-timing-function: linear;
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0);
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -7px, 0) scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+@keyframes doodle-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+    filter: blur(3px);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+    animation-timing-function: linear;
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0);
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -7px, 0) scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+@keyframes doodle-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(4px);
+  }
+}
+
+@keyframes tap-ripple {
+  0% {
+    opacity: 1;
+    transform: scale(0.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes doodle-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fade-soft {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* tutor change: old chapters dissolve away, new ones condense in */
+@keyframes chapters-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.985);
+  }
+}
+
+@keyframes chapters-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes note-life {
+  0%,
+  80% {
+    opacity: 1;
+    transform: translateY(-50%);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-50% - 6px));
+    filter: blur(4px);
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0) scale(1.08);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate3d(-10vmax, -7vmax, 0) scale(0.94);
+  }
+}
+
+/* ============ responsive ============ */
+@media (max-width: 960px) {
+  html {
+    font-size: 100%;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3.5rem;
+    padding: 0 0.75rem;
+    background: color-mix(in srgb, var(--c-ground) 86%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .topbar__logo {
+    width: 6.875rem;
+    height: auto;
+  }
+
+  .sidebar {
+    top: 0.625rem;
+    left: 0.625rem;
+    height: calc(100dvh - 1.25rem);
+    width: min(17.5rem, calc(100vw - 3rem));
+    box-shadow: var(--sh-pop);
+    transform: translateX(calc(-100% - 1rem));
+    visibility: hidden;
+    transition: transform var(--t-slow) var(--ease-out), visibility 0s linear var(--t-slow);
+  }
+
+  .sidebar.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--t-slow) var(--ease-out), visibility 0s;
+  }
+
+  .sidebar__close {
+    display: inline-grid;
+    margin-right: -0.375rem;
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    background: rgba(18, 19, 24, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t-base) ease;
+  }
+
+  .scrim.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .main {
+    min-height: calc(100dvh - 3.5rem);
+    padding: 3.5rem 1.25rem 4rem;
+    gap: 3.5rem;
+  }
+
+  .tutor-hub__body,
+  .tutor-hub__body--scroller {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* the intro sits at the top of the stacked body, not its middle */
+  .tutor-intro {
+    justify-content: flex-start;
+    padding-top: 1rem;
+  }
+
+  .tutor-intro__card {
+    width: 12.5rem;
+  }
+
+  /* no gutter to the left of the card on narrow screens */
+  .book__actions {
+    display: none;
+  }
+
+  /* the deck sizes itself when the panes stack */
+  .tutor-deck {
+    position: relative;
+    inset: auto;
+    height: 16rem;
+  }
+
+  .chapters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toast-region {
+    left: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding-top: 2rem;
+  }
+
+  .headline {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .composer {
+    border-radius: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headline,
+  .tool,
+  .composer,
+  .chip,
+  .toast {
+    animation-name: fade;
+  }
+
+  .backdrop__glow {
+    animation: none;
+  }
+
+  .doodle,
+  .doodle--burst {
+    animation-name: doodle-fade;
+  }
+
+  .tap-ripple,
+  .tap-ripple::after {
+    animation-name: fade-out;
+  }
+
+  .doodle.doodle--leaving {
+    animation-name: doodle-leave-still;
+  }
+
+  @keyframes doodle-leave-still {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    from {
+      opacity: 0.6;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  .ink {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .doodle__label {
+    animation: none;
+    opacity: 1;
+  }
+
+  .formula {
+    animation: none;
+    clip-path: none;
+  }
+
+  .note--done {
+    animation-name: note-fade;
+  }
+
+  .tutor-hub > .tutor-hub__head.is-centred > .tutor-hub__title {
+    transform: none;
+  }
+
+  .chapters--leaving,
+  .chapters:not(.chapters--leaving) .chapter,
+  .chapters.chapters--reveal:not(.chapters--leaving) .chapter,
+  .tutor-pane,
+  .tutor-feature__inner {
+    animation-name: fade;
+  }
+
+  .chapters--leaving {
+    animation-name: fade-away;
+  }
+
+  .lib-panel--leaving {
+    animation-name: fade-away;
+  }
+
+  .lib-panel:not(.lib-panel--leaving) .lib-block {
+    animation-name: fade;
+  }
+
+  .lib-panel:not(.lib-panel--leaving) .lib-row > * {
+    animation: none;
+  }
+
+  .lib-tabs__bar {
+    transition: none;
+  }
+
+  .book__action,
+  .book-wrap:is(:hover, :focus-within) .book__action {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+
+  .short:hover,
+  .book:hover,
+  .notes:hover .notes__page,
+  .notes:hover .notes__cover {
+    transform: none;
+  }
+
+  .tutor-card {
+    transition: opacity 300ms ease, background-color var(--t-slow) ease;
+  }
+
+  .dissolve__layer.is-in,
+  .dissolve__layer.is-out {
+    filter: none;
+  }
+
+  .tutor-intro > * {
+    filter: none;
+    transform: none;
+  }
+
+  .tutor-intro.is-live > * {
+    animation-name: fade-in-plain;
+  }
+
+  @keyframes fade-in-plain {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
+
+  .note__caret {
+    animation: none;
+  }
+
+  @keyframes note-fade {
+    0%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .mic.is-on::after {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .tool:hover .tool__icon {
+    transform: none;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

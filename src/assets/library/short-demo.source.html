@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>YoShort demo: Types of Relations</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="960"></canvas>
+<script>
+/*
+ * YoShort demo clip, 720 x 960 (3:4, the card's shape), 6 s, hold mode.
+ * One clock: every frame is drawn from t alone via window.seek(t).
+ * The card's lower ~40% sits under a dark title gradient in the app, so the teaching happens in the top 60%.
+ * The intro shows roughly t = 0 to 1.8 s, so the first idea (reflexive) must read inside that window.
+ */
+const W = 720, H = 960;
+const C = {
+  paper: '#fbf8ef', grid: 'rgba(140,120,80,0.10)', ink: '#0f0f12', ink2: '#2b2b31', muted: '#727275',
+  teal: '#05b9b9', tealInk: '#078f8f', tealTint: '#dcf7f7', violet: '#7a5cff', violetTint: '#ece7ff',
+};
+const SERIF = 'Georgia, "Times New Roman", serif';
+const SANS = '"Segoe UI", Poppins, system-ui, sans-serif';
+const HAND = '"Segoe Print", "Comic Sans MS", cursive';
+
+const cx = document.getElementById('c').getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+const DOTS = [
+  { x: 175, y: 285, label: '1' },
+  { x: 360, y: 285, label: '2' },
+  { x: 545, y: 285, label: '3' },
+];
+
+function paper() {
+  cx.fillStyle = C.paper;
+  cx.fillRect(0, 0, W, H);
+  cx.strokeStyle = C.grid;
+  cx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 36) { cx.beginPath(); cx.moveTo(x + 0.5, 0); cx.lineTo(x + 0.5, H); cx.stroke(); }
+  for (let y = 0; y <= H; y += 36) { cx.beginPath(); cx.moveTo(0, y + 0.5); cx.lineTo(W, y + 0.5); cx.stroke(); }
+}
+
+function chip(text, x, y, fg, bg, alpha) {
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.font = `600 34px ${SANS}`;
+  const w = cx.measureText(text).width + 44;
+  cx.fillStyle = bg;
+  cx.beginPath(); cx.roundRect(x - w / 2, y - 27, w, 54, 27); cx.fill();
+  cx.fillStyle = fg;
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(text, x, y + 1);
+  cx.restore();
+}
+
+/* set A as a soft oval holding three points */
+function setA(alpha) {
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.fillStyle = '#ffffff';
+  cx.strokeStyle = '#dedee3';
+  cx.lineWidth = 3;
+  cx.beginPath(); cx.ellipse(360, 285, 300, 118, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+  cx.fillStyle = C.muted;
+  cx.font = `italic 30px ${SERIF}`;
+  cx.textAlign = 'left';
+  cx.fillText('A', 56, 205);
+  for (const d of DOTS) {
+    cx.fillStyle = C.ink;
+    cx.beginPath(); cx.arc(d.x, d.y, 13, 0, Math.PI * 2); cx.fill();
+    cx.font = `500 40px ${SANS}`;
+    cx.textAlign = 'center';
+    cx.fillText(d.label, d.x, d.y + 62);
+  }
+  cx.restore();
+}
+
+/* draw a path progressively by sampling it */
+function partial(pts, p, color, width) {
+  if (p <= 0) return;
+  const n = Math.max(2, Math.floor(pts.length * p));
+  cx.save();
+  cx.strokeStyle = color; cx.lineWidth = width; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < n; i++) cx.lineTo(pts[i][0], pts[i][1]);
+  cx.stroke();
+  if (p > 0.9) {
+    const [x1, y1] = pts[n - 2], [x2, y2] = pts[n - 1];
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    cx.fillStyle = color;
+    cx.beginPath();
+    cx.moveTo(x2 + Math.cos(a) * 6, y2 + Math.sin(a) * 6);
+    cx.lineTo(x2 - Math.cos(a - 0.5) * 20, y2 - Math.sin(a - 0.5) * 20);
+    cx.lineTo(x2 - Math.cos(a + 0.5) * 20, y2 - Math.sin(a + 0.5) * 20);
+    cx.closePath(); cx.fill();
+  }
+  cx.restore();
+}
+
+/* a self loop above a point: (a, a) */
+function loopPts(d) {
+  const pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const a = Math.PI * 0.62 + (i / 60) * Math.PI * 1.76;
+    pts.push([d.x + Math.cos(a + Math.PI / 2) * 34, d.y - 50 + Math.sin(a + Math.PI / 2) * 40]);
+  }
+  return pts;
+}
+
+/* an arc from one point to another, bowing up (sign -1) or down (sign 1) */
+function arcPts(a, b, sign) {
+  const pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const u = i / 60;
+    const x = a.x + (b.x - a.x) * u;
+    const y = a.y + sign * Math.sin(Math.PI * u) * 62 + sign * 18;
+    pts.push([x + (u < 0.5 ? 14 : -14) * (1 - Math.abs(u - 0.5) * 2) * 0, y]);
+  }
+  pts[0] = [a.x + (b.x > a.x ? 16 : -16), a.y + sign * 14];
+  pts[pts.length - 1] = [b.x + (b.x > a.x ? -16 : 16), b.y + sign * 14];
+  return pts;
+}
+
+function typed(text, p, x, y, font, color) {
+  const n = Math.round(text.length * clamp(p));
+  if (!n) return;
+  cx.save();
+  cx.font = font; cx.fillStyle = color; cx.textAlign = 'left';
+  // anchor to where the finished line will sit, so typing never slides the text sideways
+  cx.fillText(text.slice(0, n), x - cx.measureText(text).width / 2, y);
+  cx.restore();
+}
+
+function seek(t) {
+  t = clamp(t, 0, 6);
+  paper();
+
+  // title: present from frame 0 so a paused first frame still reads
+  cx.save();
+  cx.fillStyle = C.ink; cx.textAlign = 'center';
+  cx.font = `500 58px ${SERIF}`;
+  cx.fillText('Types of Relations', W / 2, 80);
+  cx.restore();
+
+  setA(1);
+
+  // beat 1 (0.1–1.7 s): reflexive, every element relates to itself
+  const reflexOut = 1 - easeInOut(prog(t, 2.6, 3.0));
+  const sym = easeInOut(prog(t, 2.8, 3.2));
+  chip('Reflexive', W / 2, 140, C.tealInk, C.tealTint, reflexOut * easeOut(prog(t, 0.0, 0.3)));
+  chip('Symmetric', W / 2, 140, '#5b3fd6', C.violetTint, sym);
+
+  cx.save();
+  cx.globalAlpha = reflexOut;
+  DOTS.forEach((d, i) => partial(loopPts(d), easeOut(prog(t, 0.1 + i * 0.22, 0.6 + i * 0.22)), C.teal, 8));
+  typed('(a, a) ∈ R for every a', prog(t, 0.55, 1.35), W / 2, 462, `400 52px ${HAND}`, C.ink2);
+  cx.restore();
+
+  // beat 2 (3.0–5.2 s): symmetric, if a relates to b then b relates to a
+  cx.save();
+  cx.globalAlpha = sym;
+  partial(arcPts(DOTS[0], DOTS[1], -1), easeOut(prog(t, 3.1, 3.8)), '#7a5cff', 7);
+  partial(arcPts(DOTS[1], DOTS[0], 1), easeOut(prog(t, 3.6, 4.3)), '#7a5cff', 7);
+  typed('(a, b) ∈ R ⇒ (b, a) ∈ R', prog(t, 3.9, 5.0), W / 2, 462, `400 46px ${HAND}`, C.ink2);
+  cx.restore();
+
+  // the line under the formula keeps the hold alive
+  const ul = t < 3 ? easeOut(prog(t, 1.1, 1.7)) * reflexOut : easeOut(prog(t, 4.6, 5.4));
+  cx.save();
+  cx.strokeStyle = t < 3 ? C.teal : '#7a5cff';
+  cx.lineWidth = 4; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(W / 2 - 270 * ul, 488); cx.lineTo(W / 2 + 270 * ul, 488); cx.stroke();
+  cx.restore();
+
+  // progress bar along the top, like a real short
+  cx.fillStyle = 'rgba(15,15,18,0.10)'; cx.fillRect(0, 0, W, 8);
+  cx.fillStyle = C.teal; cx.fillRect(0, 0, W * (t / 6), 8);
+}
+
+window.seek = seek;
+seek(0);
+if (!location.search.includes('render')) {
+  const start = performance.now();
+  const tick = () => { seek(((performance.now() - start) / 1000) % 6); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
